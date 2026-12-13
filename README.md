@@ -25,7 +25,8 @@ Ark Investments is a dynamic React-based real estate application that allows use
 
 ## Technologies Used
 
-- **React**: For building the front-end user interface.
+- **React 19** with **React Router 7**: For building the front-end user interface.
+- **Vite 8**: For the development server and the production build (replaces Create React App).
 - **Firebase**: For backend services including Firestore for data and Hosting.
 - **CSS**: Custom styling for the app layout.
 - **Google Maps**: For interactive map integration.
@@ -34,7 +35,7 @@ Ark Investments is a dynamic React-based real estate application that allows use
 
 ### Prerequisites
 
-- Node.js and npm installed.
+- Node.js 20.19 or newer and npm installed.
 - Firebase account set up.
 
 ### Steps
@@ -42,8 +43,8 @@ Ark Investments is a dynamic React-based real estate application that allows use
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/your-username/ark-investments.git
-   cd ark-investments
+   git clone https://github.com/marthaea/ARK-Investments-APP.git
+   cd ARK-Investments-APP
    ```
 
 2. Install dependencies:
@@ -56,19 +57,30 @@ Ark Investments is a dynamic React-based real estate application that allows use
 
    - Create a Firebase project.
    - Enable Firestore and Hosting.
-   - Replace `firebaseConfig` in the `firebase.js` file with your Firebase configuration.
+   - Replace `firebaseConfig` in `src/components/firebase.js` with your Firebase configuration.
 
-4. Start the development server:
+4. Start the development server (it opens on http://localhost:3000):
 
    ```bash
    npm start
    ```
 
+5. Build for production. The site is written to the `build/` folder, the same folder as before:
+
+   ```bash
+   npm run build
+   npm run preview   # check the built site locally
+   ```
+
 ## File Structure
 
-- **src/components**: Contains React components like `Home`, `Properties`, and `AddProperty`.
-- **src/firebase.js**: Firebase configuration and initialization.
-- **src/styles**: Contains CSS files for styling components.
+- **index.html**: The page Vite starts from.
+- **src/main.jsx**: Starts the React app.
+- **src/App.jsx**: The routes (pages) of the site.
+- **src/components**: The pages and parts (`Home`, `Properties`, `PropertyDetails`, `BookTour`, `LogIn`, `SignUp`, `Profile`, `Navbar`, `Footer`) and their CSS files.
+- **src/components/firebase.js**: Firebase configuration and initialization.
+- **public**: Images and icons served as they are.
+- **dataconnect**: Firebase Data Connect schema.
 
 ## Usage
 
@@ -97,8 +109,6 @@ Ark Investments is a dynamic React-based real estate application that allows use
 
 - Add user authentication for secure property management.
 - Implement advanced search and filter options.
-- Introduce a booking feature for property tours.
-- Optimize for mobile responsiveness.
 
 ## Contributors
 
