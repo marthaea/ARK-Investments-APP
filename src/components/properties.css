@@ -197,3 +197,72 @@
 .view-details-btn:hover {
     background-color: #218838;
 }
+
+/* Search and filters */
+.property-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: flex-end;
+    max-width: 1000px;
+    margin: 0 auto 24px;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.property-filters label {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    font-size: 0.85rem;
+    gap: 4px;
+    color: #333;
+}
+
+.property-filters .filter-search {
+    flex: 1 1 260px;
+}
+
+.property-filters input,
+.property-filters select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.property-filters label:not(.filter-search) {
+    flex: 1 1 130px;
+    max-width: 200px;
+}
+
+.property-filters label.filter-sort {
+    flex: 1 1 180px;
+    max-width: 220px;
+}
+
+.property-filters input:focus,
+.property-filters select:focus {
+    outline: 2px solid #37c712;
+    border-color: #37c712;
+}
+
+.filter-count {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.filter-clear {
+    margin-left: 8px;
+    background: none;
+    border: none;
+    color: #2a9d0e;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
