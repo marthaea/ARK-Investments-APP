@@ -1,17 +1,20 @@
 import React, { useState } from "react";
-import { addDoc, collection } from "firebase/firestore";
+import { useSearchParams } from "react-router-dom";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import './booktour.css'; // Import the external CSS file
 
 const BookTour = () => {
-    const [formData, setFormData] = useState({ name: "", email: "", property: "" });
+    // "Book a tour" on a property page fills in the property name for the visitor.
+    const [params] = useSearchParams();
+    const [formData, setFormData] = useState({ name: "", email: "", property: params.get("property") ?? "" });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true); // Set loading state
         try {
-            await addDoc(collection(db, "bookings"), formData); // Add booking to Firestore
+            await addDoc(collection(db, "bookings"), { ...formData, createdAt: serverTimestamp() }); // Add booking to Firestore
             alert("Tour booked successfully!");
             setFormData({ name: "", email: "", property: "" }); // Reset form
         } catch (error) {

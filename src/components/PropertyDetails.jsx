@@ -43,7 +43,7 @@ const PropertyDetails = () => {
             <h2>{property.name}</h2>
             <p>{property.description}</p>
             <p className="property-price">Price: ${Number(property.price ?? 0).toLocaleString()}</p>
-            <Link to="/booktour">Book a tour</Link>
+            <Link to={`/booktour?property=${encodeURIComponent(property.name ?? "")}`}>Book a tour</Link>
         </div>
     ) : (
         <p className="property-details">Loading property details...</p>

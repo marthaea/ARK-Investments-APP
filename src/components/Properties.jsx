@@ -1,13 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs, addDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { Link } from "react-router-dom";
 import "./properties.css"; // External CSS file for styles
 import fallbackImage from "./property.jpeg";
+import useIsAdmin from "./useIsAdmin";
+
+const SORTS = {
+  newest: { label: "As listed", compare: null },
+  priceLow: { label: "Price: low to high", compare: (a, b) => Number(a.price ?? 0) - Number(b.price ?? 0) },
+  priceHigh: { label: "Price: high to low", compare: (a, b) => Number(b.price ?? 0) - Number(a.price ?? 0) },
+  name: { label: "Name: A to Z", compare: (a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")) },
+};
 
 const Properties = () => {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const isAdmin = useIsAdmin();
+  const [search, setSearch] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState("newest");
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -35,6 +48,27 @@ const Properties = () => {
 
     fetchProperties();
   }, []);
+
+  // Search words match the name or description, so a place name like "Kololo" also works.
+  const shown = useMemo(() => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const min = minPrice === "" ? -Infinity : Number(minPrice);
+    const max = maxPrice === "" ? Infinity : Number(maxPrice);
+    const list = properties.filter((p) => {
+      const text = `${p.name ?? ""} ${p.description ?? ""}`.toLowerCase();
+      const price = Number(p.price ?? 0);
+      return words.every((w) => text.includes(w)) && price >= min && price <= max;
+    });
+    const compare = SORTS[sort].compare;
+    return compare ? [...list].sort(compare) : list;
+  }, [properties, search, minPrice, maxPrice, sort]);
+
+  const filtersOn = search !== "" || minPrice !== "" || maxPrice !== "";
+  const clearFilters = () => {
+    setSearch("");
+    setMinPrice("");
+    setMaxPrice("");
+  };
 
   // Handle form input changes
   const handleChange = (e) => {
@@ -67,7 +101,7 @@ const Properties = () => {
       setProperties(propertyList);
     } catch (error) {
       console.error("Error adding property:", error);
-      alert("Failed to add property. Please try again.");
+      alert("Failed to add property. Only an admin can add properties.");
     }
   };
 
@@ -79,11 +113,9 @@ const Properties = () => {
         <p>Find your perfect home or investment property with ARK Investments.</p>
       </section>
 
-      {/* Add Property Section */}
+      {/* Add Property Section: only admins see it, and firestore.rules enforces it */}
+      {isAdmin && (
       <section className="add-property">
-     <div><h1>You get the privilege to add a property once signed in!</h1>
-     <img src="/images/icon2-removebg-preview.png" alt=""></img>
-     </div>
     <div className="add-property-card">
     <h2>Add a New Property</h2>
     <form onSubmit={handleSubmit} className="add-property-form">
@@ -132,15 +164,51 @@ const Properties = () => {
     </form>
   </div>
 </section>
+      )}
 
       {/* Properties Section */}
       <section className="properties-list">
         <h2>Available Properties</h2>
+        {!loading && properties.length > 0 && (
+          <form className="property-filters" onSubmit={(e) => e.preventDefault()} role="search">
+            <label className="filter-search">
+              <span>Search</span>
+              <input
+                type="search"
+                placeholder="Name, area or feature"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+            <label>
+              <span>Min price ($)</span>
+              <input type="number" min="0" inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
+            </label>
+            <label>
+              <span>Max price ($)</span>
+              <input type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
+            </label>
+            <label className="filter-sort">
+              <span>Sort</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                {Object.entries(SORTS).map(([key, { label }]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
+            </label>
+            <p className="filter-count" aria-live="polite">
+              Showing {shown.length} of {properties.length}
+              {filtersOn && (
+                <button type="button" className="filter-clear" onClick={clearFilters}>Clear</button>
+              )}
+            </p>
+          </form>
+        )}
         {loading ? (
           <p className="loading-message">Loading properties...</p>
-        ) : properties.length > 0 ? (
+        ) : shown.length > 0 ? (
           <div className="property-cards">
-            {properties.map((property) => (
+            {shown.map((property) => (
               <div key={property.id} className="property-card">
                 {/* Check if the image URL is valid */}
                 <img
@@ -165,7 +233,9 @@ const Properties = () => {
           </div>
         ) : (
           <p className="no-properties-message">
-            No properties available at the moment. Please check back later.
+            {properties.length > 0
+              ? "No properties match your search. Try fewer words or a wider price range."
+              : "No properties available at the moment. Please check back later."}
           </p>
         )}
       </section>

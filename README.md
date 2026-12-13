@@ -80,7 +80,6 @@ Ark Investments is a dynamic React-based real estate application that allows use
 - **src/components**: The pages and parts (`Home`, `Properties`, `PropertyDetails`, `BookTour`, `LogIn`, `SignUp`, `Profile`, `Navbar`, `Footer`) and their CSS files.
 - **src/components/firebase.js**: Firebase configuration and initialization.
 - **public**: Images and icons served as they are.
-- **dataconnect**: Firebase Data Connect schema.
 
 ## Usage
 
@@ -123,3 +122,13 @@ This project is licensed under the MIT License. Feel free to use, modify, and di
 
 Thank you for using Ark Investments! If you encounter any issues or have suggestions for improvement, feel free to reach out.
 
+
+## Who can add properties
+
+Only admins can add properties. The page hides the form from everyone else, and `firestore.rules` refuses the change even if someone tries another way.
+
+1. Sign up on the site, then copy your user ID from Firebase console > Authentication > Users.
+2. In Firestore, create a collection called `admins` and add a document whose ID is your user ID. It needs no fields.
+3. Publish the rules: `npx firebase-tools deploy --only firestore:rules` (or paste `firestore.rules` into Firestore > Rules and press Publish).
+
+The same rules let anyone book a tour, and only admins read the bookings.
